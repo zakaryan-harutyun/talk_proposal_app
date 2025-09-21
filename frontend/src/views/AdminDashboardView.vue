@@ -90,7 +90,7 @@ export default defineComponent({
     const authStore = useAuthStore() 
 
     const getFileUrl = (filePath: string) => {
-      return `${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}/storage/${filePath}`
+      return `${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}${filePath}`
     }
 
     const fetchUserData = async () => {

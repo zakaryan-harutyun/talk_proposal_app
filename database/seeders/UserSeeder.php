@@ -1,84 +1,44 @@
-<template>
-    <div class="home-container">
-        <h1>Welcome to the Talk Proposal Review Application!</h1>
-        <p v-if="!authStore.isLoggedIn">Please log in or register to continue.</p>
-        <p v-else>Redirecting to your dashboard...</p>
-    </div>
-</template>
+<?php
 
-<script lang="ts">
-    import { defineComponent, onMounted, watch, ref, nextTick } from 'vue'
-    import { useRouter } from 'vue-router'
-    import { useAuthStore } from '../stores/auth'
+namespace Database\Seeders;
 
-    export default defineComponent({
-        name: 'HomeView',
-        setup() {
-            const authStore = useAuthStore()
-            const router = useRouter()
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use App\Models\User;
+use App\Models\Role;
+use App\Enums\RoleName;
+use Illuminate\Support\Facades\Hash;
 
-            const redirectInProgress = ref(false)
+class UserSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $speakerRole = Role::getByName(RoleName::SPEAKER);
+        $reviewerRole = Role::getByName(RoleName::REVIEWER);
+        $adminRole = Role::getByName(RoleName::ADMINISTRATOR);
 
-            const redirectBasedOnRole = () => {
-                if (authStore.isLoggedIn && authStore.user && authStore.user.role?.name) {
-                    const userRole = authStore.user.role.name
-                    if (userRole === 'Speaker') {
-                        router.push('/speaker-dashboard')
-                    } else if (userRole === 'Reviewer') {
-                        router.push('/reviewer-dashboard')
-                    } else if (userRole === 'Administrator') {
-                        router.push('/admin-dashboard')
-                    }
-                }
-            }
+        User::create([
+            'name' => 'Administrator',
+            'email' => 'admin@example.com',
+            'password' => Hash::make('password'),
+            'role_id' => $adminRole->id,
+        ]);
 
-            watch(
-                () => ({
-                    isLoggedIn: authStore.isLoggedIn,
-                    role: authStore.user?.role?.name
-                }),
-                (state) => {
-                    if (state.isLoggedIn && state.role && !redirectInProgress.value) {
-                        redirectInProgress.value = true
-                        nextTick(() => {
-                            const role = state.role
-                            if (role === 'Speaker') {
-                                router.push('/speaker-dashboard')
-                            } else if (role === 'Reviewer') {
-                                router.push('/reviewer-dashboard')
-                            } else if (role === 'Administrator') {
-                                router.push('/admin-dashboard')
-                            }
-                        })
-                    }
-                },
-                { immediate: true, deep: true }
-            )
+        User::create([
+            'name' => 'John Reviewer',
+            'email' => 'reviewer@example.com',
+            'password' => Hash::make('password'),
+            'role_id' => $reviewerRole->id,
+        ]);
 
-            onMounted(() => {
-                if (authStore.isLoggedIn) {
-                    redirectBasedOnRole()
-                }
-            })
-
-            return {
-                authStore
-            }
-        }
-    })
-</script>
-
-<style scoped>
-    .home-container {
-        text-align: center;
-        margin-top: 50px;
+        User::create([
+            'name' => 'Alice Speaker',
+            'email' => 'speaker@example.com',
+            'password' => Hash::make('password'),
+            'role_id' => $speakerRole->id,
+        ]);
     }
-
-    h1 {
-        color: #333;
-    }
-
-    p {
-        color: #666;
-    }
-</style>
+}

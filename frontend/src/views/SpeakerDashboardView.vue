@@ -88,7 +88,7 @@ export default defineComponent({
     const proposals = ref<Proposal[]>([])
     
     const getFileUrl = (filePath: string) => {
-      return `${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}/storage/${filePath}`
+      return `${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}${filePath}`
     }
     
     const newProposal = reactive({

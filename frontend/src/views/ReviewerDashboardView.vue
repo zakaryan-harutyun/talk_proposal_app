@@ -138,7 +138,7 @@ export default defineComponent({
     const router = useRouter()
 
     const getFileUrl = (filePath: string) => {
-      return `${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}/storage/${filePath}`
+      return `${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}${filePath}`
     }
     const authStore = useAuthStore()
 
